@@ -78,13 +78,13 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: boilerplate_test
+          POSTGRES_DB: autogest_test
           POSTGRES_PASSWORD: password
           POSTGRES_USER: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d boilerplate_test"
+          --health-cmd "pg_isready -U postgres -d autogest_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -95,7 +95,7 @@ jobs:
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
-      DB_DATABASE: boilerplate_test
+      DB_DATABASE: autogest_test
       DB_USERNAME: postgres
       DB_PASSWORD: password
       MAIL_MAILER: array

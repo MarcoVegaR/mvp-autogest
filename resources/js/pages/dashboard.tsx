@@ -5,7 +5,7 @@ import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 const dashboardContent = {
-    eyebrow: 'Boilerplate Caracoders',
+    eyebrow: 'MVP Autogest',
     title: 'Bienvenido al panel corporativo',
     description:
         'Esta base ya está preparada para construir módulos internos con autenticación endurecida, experiencia en español y una identidad visual violeta consistente.',

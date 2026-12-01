@@ -1,7 +1,7 @@
 export const loginContent = {
     title: 'Inicia sesión',
     description:
-        'Accede a Boilerplate Caracoders con tu correo corporativo y tu contraseña',
+        'Accede a MVP Autogest con tu correo corporativo y tu contraseña',
     primaryActionLabel: 'Ingresar',
     forgotPasswordLabel: '¿Olvidaste tu contraseña?',
     rememberLabel: 'Mantener mi sesión',

@@ -101,7 +101,7 @@ export default function ErrorPage({ status, message }: ErrorPageProps) {
                         </div>
 
                         <p className="text-xs text-muted-foreground/60">
-                            Boilerplate Caracoders &mdash; Base interna segura y
+                            MVP Autogest &mdash; Base interna segura y
                             lista para crecer
                         </p>
                     </div>

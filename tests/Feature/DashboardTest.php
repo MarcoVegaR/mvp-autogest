@@ -24,7 +24,7 @@ test('dashboard uses spanish corporate copy and shared layout metadata', functio
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard')
             ->where('ui.locale', 'es')
-            ->where('ui.branding.application', 'Boilerplate Caracoders')
+            ->where('ui.branding.application', 'MVP Autogest')
             ->where('ui.branding.company', 'Caracoders Pro Services')
             ->where('ui.navigation.label', 'Navegación')
             ->where('ui.navigation.items.0.title', 'Panel')

@@ -62,7 +62,7 @@ class HandleInertiaRequests extends Middleware
             'ui' => [
                 'locale' => app()->getLocale(),
                 'branding' => [
-                    'application' => 'Boilerplate Caracoders',
+                    'application' => 'MVP Autogest',
                     'company' => 'Caracoders Pro Services',
                     'footerSubtitle' => 'Base interna segura y lista para crecer',
                     'shellTagline' => 'Boilerplate corporativo en español',

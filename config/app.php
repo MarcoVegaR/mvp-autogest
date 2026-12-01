@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Boilerplate Caracoders'),
+    'name' => env('APP_NAME', 'MVP Autogest'),
 
     /*
     |--------------------------------------------------------------------------

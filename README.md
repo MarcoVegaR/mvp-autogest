@@ -1,8 +1,8 @@
-# Boilerplate Laravel 13
+# MVP Autogest
 
-Boilerplate local para Laravel 13 basado en el starter oficial de React, con Inertia, Fortify, Wayfinder, PostgreSQL, Redis, Mailpit, MinIO y Laravel AI SDK.
+Aplicación de gestión basada en Laravel 13, React e Inertia.
 
-La documentación técnica publicada vive en GitHub Pages: <https://marcovegar.github.io/boilerplate-laravel13/>.
+La documentación técnica publicada vive en GitHub Pages: <https://marcovegar.github.io/mvp-autogest/>.
 
 ## Stack principal
 
@@ -95,7 +95,7 @@ Usa `npm run build` para compilar assets de producción. Usa `npm run dev` si so
 
 La documentación técnica vive en `docs/` y se sirve con MkDocs Material. Este README es el quickstart principal; usa el sitio publicado para arquitectura, desarrollo, operaciones, referencia y ADRs curados.
 
-Sitio publicado: <https://marcovegar.github.io/boilerplate-laravel13/>.
+Sitio publicado: <https://marcovegar.github.io/mvp-autogest/>.
 
 Instala las dependencias fijadas de documentación y valida el sitio con:
 
@@ -132,7 +132,7 @@ El almacenamiento local de objetos usa el disco Laravel `s3` y apunta a MinIO po
 
 - endpoint: `http://127.0.0.1:9000`
 - consola: `http://127.0.0.1:9001`
-- bucket: `boilerplate-laravel13-local`
+- bucket: `autogest-local`
 
 Las credenciales locales de MinIO se definen en `.env` con `MINIO_ROOT_USER` y `MINIO_ROOT_PASSWORD`, y luego se reutilizan mediante las variables `AWS_*` esperadas por Laravel.
 
@@ -173,7 +173,7 @@ php artisan config:show app
 
 ## English Summary
 
-This repository is a Laravel 13 + Inertia React boilerplate. Start with the setup commands above, then use the published documentation at <https://marcovegar.github.io/boilerplate-laravel13/> for architecture, development, operations, references, and ADRs.
+This repository is an Autogest application built with Laravel 13 + Inertia React. Start with the setup commands above, then use the published documentation at <https://marcovegar.github.io/mvp-autogest/> for architecture, development, operations, references, and ADRs.
 
 ## Notas
 

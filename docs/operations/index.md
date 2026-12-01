@@ -53,7 +53,7 @@ Este índice enlaza prácticas operativas divididas por dominio para ejecutar, o
 
     La documentación se construye con `mkdocs build --strict` y se publica desde GitHub Actions.
 
-    [Ver workflow](https://github.com/MarcoVegaR/boilerplate-laravel13/actions)
+    [Ver workflow](https://github.com/MarcoVegaR/mvp-autogest/actions)
 
 </div>
 

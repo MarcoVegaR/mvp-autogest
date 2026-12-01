@@ -1,11 +1,11 @@
-site_name: Boilerplate Laravel
-site_description: Documentación técnica del boilerplate Laravel/Inertia
-site_url: https://marcovegar.github.io/boilerplate-laravel13/
+site_name: MVP Autogest
+site_description: Documentación técnica de MVP Autogest
+site_url: https://marcovegar.github.io/mvp-autogest/
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/MarcoVegaR/boilerplate-laravel13
+      link: https://github.com/MarcoVegaR/mvp-autogest
       name: Repositorio en GitHub
 
 theme:

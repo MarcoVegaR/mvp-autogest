@@ -11,7 +11,7 @@ test('login screen can be rendered', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('auth/login')
             ->where('ui.locale', 'es')
-            ->where('ui.branding.application', 'Boilerplate Caracoders')
+            ->where('ui.branding.application', 'MVP Autogest')
             ->missing('authSurface')
             ->where('canResetPassword', true),
         );

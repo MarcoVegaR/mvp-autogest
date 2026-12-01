@@ -64,7 +64,7 @@ Documentación técnica curada del boilerplate Laravel/Inertia. Este portal orga
     `docs/` es una capa de lectura técnica curada. Las fuentes verificables siguen siendo el código, tests, configuración, seeders, comandos ejecutables y ADRs vigentes.
 
 !!! info "Publicación"
-    El sitio está preparado para GitHub Pages en `https://marcovegar.github.io/boilerplate-laravel13/`. La publicación se valida con `mkdocs build --strict` antes del despliegue.
+    El sitio está preparado para GitHub Pages en `https://marcovegar.github.io/mvp-autogest/`. La publicación se valida con `mkdocs build --strict` antes del despliegue.
 
 ## Gobernanza documental
 

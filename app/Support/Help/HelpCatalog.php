@@ -153,6 +153,7 @@ class HelpCatalog
 
     private const array CATEGORY_ORDER = [
         'first-steps',
+        'trabajadores',
         'users',
         'roles-and-permissions',
         'security-access',

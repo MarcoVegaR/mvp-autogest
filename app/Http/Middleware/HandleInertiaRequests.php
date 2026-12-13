@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Payroll\EmployeeAccess;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -36,6 +37,12 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        if ($request->routeIs('payroll.documents.verify')) {
+            Inertia::flushShared();
+
+            return [];
+        }
+
         $user = $request->user();
 
         return [
@@ -62,11 +69,11 @@ class HandleInertiaRequests extends Middleware
             'ui' => [
                 'locale' => app()->getLocale(),
                 'branding' => [
-                    'application' => 'MVP Autogest',
-                    'company' => 'Caracoders Pro Services',
-                    'footerSubtitle' => 'Base interna segura y lista para crecer',
-                    'shellTagline' => 'Boilerplate corporativo en español',
-                    'mobileBlurb' => 'Baseline corporativo para sistemas internos.',
+                    'application' => 'Autogestión',
+                    'company' => 'Alcaldía de Chacao',
+                    'footerSubtitle' => 'Portal de autogestión',
+                    'shellTagline' => 'Portal de servicios al trabajador',
+                    'mobileBlurb' => 'Servicios digitales de la Alcaldía de Chacao.',
                 ],
                 'navigation' => [
                     'label' => 'Navegación',
@@ -90,12 +97,33 @@ class HandleInertiaRequests extends Middleware
                                 'icon' => 'users',
                             ],
                         ] : []),
+                        ...($user?->is_active && $user->can('payroll.sync.run') ? [
+                            [
+                                'title' => 'Sincronización SIGA',
+                                'href' => route('system.payroll-sync.index', absolute: false),
+                                'icon' => 'scroll-text',
+                            ],
+                        ] : []),
                         ...($user?->can('system.audit.view') ? [
                             [
                                 'title' => 'Auditoría',
                                 'href' => route('system.audit.index', absolute: false),
                                 'icon' => 'scroll-text',
                             ],
+                        ] : []),
+                        ...($user?->is_active && $user->can('payroll.employees.view') ? [[
+                            'title' => 'Empleados',
+                            'href' => route('payroll.employees.index', absolute: false),
+                            'icon' => 'user-round-search',
+                        ]] : []),
+                        ...($user && EmployeeAccess::canViewReceipts($user) ? [[
+                            'title' => 'Mis recibos',
+                            'href' => route('payroll.receipts.index', absolute: false),
+                            'icon' => 'receipt-text',
+                        ]] : []),
+                        ...($user?->hasRole('trabajador') ? [
+                            ['title' => 'Mi constancia', 'href' => route('payroll.certificate', absolute: false), 'icon' => 'file-badge'],
+                            ['title' => 'Mis AR-C', 'href' => route('payroll.arc.own', absolute: false), 'icon' => 'files'],
                         ] : []),
                     ],
                     'starterPromoLinksRemoved' => true,

@@ -10,3 +10,6 @@ Schedule::command('model:prune')->daily()->withoutOverlapping();
 
 // Fase 1c: poda diaria de snapshots semanticos del copiloto segun retention.
 Schedule::command('copilot:prune-snapshots')->dailyAt('03:15')->withoutOverlapping();
+
+Schedule::command('siga:sync')->dailyAt('01:00')->timezone('America/Caracas')->onOneServer()->runInBackground();
+Schedule::command('siga:monitor')->everyFifteenMinutes()->timezone('America/Caracas')->onOneServer();

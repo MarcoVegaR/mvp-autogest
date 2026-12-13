@@ -19,30 +19,56 @@ export default function AuthCardLayout({
     title?: string;
     description?: string;
 }>) {
-    return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-            <div className="flex w-full max-w-md flex-col gap-6">
-                <Link
-                    href={home()}
-                    className="flex items-center gap-2 self-center font-medium"
-                >
-                    <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
-                    </div>
-                </Link>
+    const currentYear = new Date().getFullYear();
 
-                <div className="flex flex-col gap-6">
-                    <Card className="rounded-xl">
-                        <CardHeader className="px-10 pt-8 pb-0 text-center">
-                            <CardTitle className="text-xl">{title}</CardTitle>
-                            <CardDescription>{description}</CardDescription>
+    return (
+        <div className="flex min-h-svh flex-col bg-muted px-4 py-2 sm:px-6 sm:py-8">
+            <main className="grid flex-1 place-items-center">
+                <div className="w-full max-w-[440px]">
+                    <Card className="gap-0 rounded-xl border-border/80 p-0 shadow-sm">
+                        <CardHeader className="gap-0 px-7 pt-7 pb-0 sm:px-8 sm:pt-8">
+                            <Link
+                                href={home()}
+                                className="flex items-center gap-4 self-start rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:outline-none"
+                            >
+                                <AppLogoIcon className="h-14 w-auto shrink-0 object-contain" />
+                                <span
+                                    aria-hidden="true"
+                                    className="h-10 border-l border-border"
+                                />
+                                <span className="grid gap-1.5 text-left">
+                                    <span className="text-xl leading-none font-bold tracking-tight text-foreground">
+                                        Autogestión
+                                    </span>
+                                    <span className="text-[13px] leading-4 text-muted-foreground">
+                                        Portal del trabajador
+                                    </span>
+                                </span>
+                            </Link>
+                            {(title || description) && (
+                                <div className="flex flex-col gap-2 pt-7 text-left">
+                                    {title && (
+                                        <CardTitle className="text-[1.7rem] leading-8 font-semibold tracking-[-0.025em]">
+                                            {title}
+                                        </CardTitle>
+                                    )}
+                                    {description && (
+                                        <CardDescription className="text-sm leading-5">
+                                            {description}
+                                        </CardDescription>
+                                    )}
+                                </div>
+                            )}
                         </CardHeader>
-                        <CardContent className="px-10 py-8">
+                        <CardContent className="px-7 pt-8 pb-7 sm:px-8 sm:pt-9 sm:pb-8">
                             {children}
                         </CardContent>
                     </Card>
                 </div>
-            </div>
+            </main>
+            <footer className="pt-6 text-center text-xs text-muted-foreground">
+                © {currentYear} Alcaldía de Chacao
+            </footer>
         </div>
     );
 }

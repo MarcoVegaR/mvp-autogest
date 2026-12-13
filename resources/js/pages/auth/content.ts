@@ -1,8 +1,5 @@
 export const loginContent = {
-    title: 'Inicia sesión',
-    description:
-        'Accede a MVP Autogest con tu correo corporativo y tu contraseña',
-    primaryActionLabel: 'Ingresar',
+    primaryActionLabel: 'Iniciar sesión',
     forgotPasswordLabel: '¿Olvidaste tu contraseña?',
     rememberLabel: 'Mantener mi sesión',
 } as const;

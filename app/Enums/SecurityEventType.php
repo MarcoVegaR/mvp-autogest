@@ -27,6 +27,12 @@ enum SecurityEventType: string
     case RoleActivated = 'role_activated';
     case RoleDeleted = 'role_deleted';
     case PermissionsSynced = 'permissions_synced';
+    case PayrollLinkChanged = 'payroll_link_changed';
+    case PayrollReceiptsViewed = 'payroll_receipts_viewed';
+    case PayrollEmployeeDocumentViewed = 'payroll_employee_document_viewed';
+    case PayrollReceiptListViewed = 'payroll_receipt_list_viewed';
+    case PayrollReceiptViewed = 'payroll_receipt_viewed';
+    case PayrollReceiptIssued = 'payroll_receipt_issued';
 
     public function label(): string
     {
@@ -44,6 +50,12 @@ enum SecurityEventType: string
             self::RoleActivated => 'Rol activado',
             self::RoleDeleted => 'Rol eliminado',
             self::PermissionsSynced => 'Permisos sincronizados',
+            self::PayrollLinkChanged => 'Cambio de vínculo de nómina',
+            self::PayrollReceiptsViewed => 'Consulta previa de documento laboral',
+            self::PayrollEmployeeDocumentViewed => 'Consulta de documento laboral',
+            self::PayrollReceiptListViewed => 'Consulta del listado de recibos',
+            self::PayrollReceiptViewed => 'Consulta de recibo de nómina',
+            self::PayrollReceiptIssued => 'Emisión de comprobante de recibo',
             self::UserCreated => 'Usuario creado',
             self::UserUpdated => 'Usuario actualizado',
             self::UserDeactivated => 'Usuario desactivado',

@@ -17,17 +17,8 @@ import {
 } from '@/components/ui/table';
 import { Toolbar, ToolbarGroup } from '@/components/ui/toolbar';
 import AppLayout from '@/layouts/app-layout';
+import { groupLabel } from '@/lib/system';
 import type { BreadcrumbItem, GroupedPermissions } from '@/types';
-
-const groupLabels: Record<string, string> = {
-    'system.roles': 'Gestión de Roles',
-    'system.users': 'Gestión de Usuarios',
-    'system.permissions': 'Gestión de Permisos',
-};
-
-function groupLabel(key: string): string {
-    return groupLabels[key] ?? key;
-}
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Roles', href: rolesIndex.url() },

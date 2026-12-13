@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\System\AuditController;
 use App\Http\Controllers\System\AuditExportController;
+use App\Http\Controllers\System\PayrollSyncController;
 use App\Http\Controllers\System\PermissionController;
 use App\Http\Controllers\System\RoleActivateController;
 use App\Http\Controllers\System\RoleController;
@@ -54,4 +55,10 @@ Route::middleware(['auth', 'verified', 'ensure-two-factor'])->prefix('system')->
     // ── Permissions (read-only catalog) ───────────────────────────────────────
     Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
     Route::get('permissions/{permission}', [PermissionController::class, 'show'])->name('permissions.show');
+
+    Route::middleware('can:payroll.sync.run')->prefix('payroll-sync')->name('payroll-sync.')->group(function () {
+        Route::get('/', [PayrollSyncController::class, 'index'])->name('index');
+        Route::post('/', [PayrollSyncController::class, 'store'])->name('store');
+    });
+    Route::get('payroll-sync/incidencias', [PayrollSyncController::class, 'incidents'])->name('payroll-sync.incidents');
 });

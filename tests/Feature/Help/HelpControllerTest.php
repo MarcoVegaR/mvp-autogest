@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\Help\HelpCatalog;
 use Illuminate\Support\Facades\File;
@@ -136,6 +138,89 @@ it('returns not found for invalid help articles', function () {
 
     $this->actingAs($user)
         ->get(route('help.show', ['category' => 'users', 'slug' => 'missing-article']))
+        ->assertNotFound();
+});
+
+it('limits worker help to the worker manual and denies administrative articles by direct URL', function (): void {
+    seedHelpArticles($this, [
+        'trabajadores/manual.md' => helpArticle('Manual del trabajador', 'Ayuda para empleados.', 'Trabajadores', 10, '# Portal'),
+        'users/manage-users.md' => helpArticle('Gestionar usuarios', 'Ayuda administrativa.', 'Usuarios', 10, '# Usuarios'),
+    ]);
+    $workerRole = Role::create(['name' => 'trabajador', 'guard_name' => 'web']);
+    $worker = User::factory()->create()->assignRole($workerRole);
+
+    $this->actingAs($worker)->get(route('help.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('categories', 1)
+            ->where('categories.0.key', 'trabajadores')
+            ->where('categories.0.articles.0.slug', 'manual')
+            ->where('humanResources', false));
+
+    $this->get(route('help.show', ['category' => 'users', 'slug' => 'manage-users']))
+        ->assertNotFound();
+    $this->get(route('help.show', ['category' => 'trabajadores', 'slug' => 'manual']))
+        ->assertOk();
+
+    $worker->givePermissionTo(Permission::firstOrCreate(
+        ['name' => 'system.users.view', 'guard_name' => 'web'],
+        ['is_active' => true],
+    ));
+
+    $this->get(route('help.show', ['category' => 'users', 'slug' => 'manage-users']))
+        ->assertOk();
+});
+
+it('features the human resources manual for users who can view the employee directory', function (): void {
+    $manual = (new HelpCatalog)->article('talento-humano', 'manual-de-talento-humano');
+
+    expect($manual)
+        ->not->toBeNull()
+        ->and($manual['content'])->toContain('## 🧭 Conoce tu Panel');
+
+    seedHelpArticles($this, [
+        'talento-humano/manual-de-talento-humano.md' => helpArticle(
+            'Manual de Autogestión para Talento Humano',
+            'Guía práctica para revisar el Panel y gestionar las fichas del personal.',
+            'Talento Humano',
+            10,
+            '# Conoce tu Panel',
+        ),
+        'users/manage-users.md' => helpArticle(
+            'Gestionar usuarios',
+            'Ayuda administrativa.',
+            'Usuarios',
+            10,
+            '# Usuarios',
+        ),
+    ]);
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(Permission::firstOrCreate(
+        ['name' => 'payroll.employees.view', 'guard_name' => 'web'],
+        ['is_active' => true],
+    ));
+
+    $this->actingAs($user)
+        ->get(route('help.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('humanResources', true)
+            ->where('workerOnly', false)
+            ->has('categories', 1)
+            ->where('categories.0.key', 'talento-humano')
+            ->where('categories.0.articles.0.slug', 'manual-de-talento-humano'));
+
+    $this->get(route('help.show', [
+        'category' => 'talento-humano',
+        'slug' => 'manual-de-talento-humano',
+    ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('article.title', 'Manual de Autogestión para Talento Humano')
+            ->where('article.content', '# Conoce tu Panel'));
+
+    $this->get(route('help.show', ['category' => 'users', 'slug' => 'manage-users']))
         ->assertNotFound();
 });
 

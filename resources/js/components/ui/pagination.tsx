@@ -12,7 +12,7 @@ function Pagination({
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label="Paginación"
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -42,6 +42,7 @@ function PaginationItem({ className, ...props }: React.ComponentProps<"li">) {
 type PaginationLinkProps = {
   isActive?: boolean
   disabled?: boolean
+  only?: string[]
 } & React.ComponentProps<"a">
 
 function PaginationLink({
@@ -50,6 +51,7 @@ function PaginationLink({
   disabled,
   children,
   href,
+  only,
   ...props
 }: PaginationLinkProps) {
   if (disabled || !href) {
@@ -75,8 +77,10 @@ function PaginationLink({
   return (
     <Link
       data-slot="pagination-link"
+      aria-label={props["aria-label"]}
       aria-current={isActive ? "page" : undefined}
       href={href}
+      only={only}
       className={cn(
         "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm transition-colors",
         isActive
@@ -94,14 +98,16 @@ function PaginationPrevious({
   className,
   href,
   disabled,
+  only,
   ...props
-}: { href?: string | null; disabled?: boolean } & Omit<React.ComponentProps<"a">, "href">) {
+}: { href?: string | null; disabled?: boolean; only?: string[] } & Omit<React.ComponentProps<"a">, "href">) {
   const resolvedHref = href ?? undefined
   return (
     <PaginationLink
       data-slot="pagination-previous"
-      aria-label="Go to previous page"
+      aria-label="Ir a la página anterior"
       href={resolvedHref}
+      only={only}
       disabled={disabled || !resolvedHref}
       className={cn("gap-1 px-2.5", className)}
       {...props}
@@ -116,14 +122,16 @@ function PaginationNext({
   className,
   href,
   disabled,
+  only,
   ...props
-}: { href?: string | null; disabled?: boolean } & Omit<React.ComponentProps<"a">, "href">) {
+}: { href?: string | null; disabled?: boolean; only?: string[] } & Omit<React.ComponentProps<"a">, "href">) {
   const resolvedHref = href ?? undefined
   return (
     <PaginationLink
       data-slot="pagination-next"
-      aria-label="Go to next page"
+      aria-label="Ir a la página siguiente"
       href={resolvedHref}
+      only={only}
       disabled={disabled || !resolvedHref}
       className={cn("gap-1 px-2.5", className)}
       {...props}
@@ -160,12 +168,14 @@ function LaravelPagination({
   from,
   to,
   total,
+  only,
   className,
 }: {
   links: PaginatorLink[]
   from?: number | null
   to?: number | null
   total?: number
+  only?: string[]
   className?: string
 }) {
   // Laravel always includes prev + page numbers + next; filter out if only 3 items (1 page)
@@ -185,7 +195,7 @@ function LaravelPagination({
       <Pagination className="mx-0 w-auto">
         <PaginationContent>
           <PaginationItem>
-            <PaginationPrevious href={prevLink.url ?? undefined} disabled={!prevLink.url} />
+            <PaginationPrevious href={prevLink.url ?? undefined} disabled={!prevLink.url} only={only} />
           </PaginationItem>
 
           {pageLinks.map((link, index) => {
@@ -199,7 +209,7 @@ function LaravelPagination({
 
             return (
               <PaginationItem key={link.label} className="hidden sm:inline-flex">
-                <PaginationLink href={link.url ?? undefined} isActive={link.active}>
+                <PaginationLink href={link.url ?? undefined} isActive={link.active} only={only}>
                   {link.label}
                 </PaginationLink>
               </PaginationItem>
@@ -207,7 +217,7 @@ function LaravelPagination({
           })}
 
           <PaginationItem>
-            <PaginationNext href={nextLink.url ?? undefined} disabled={!nextLink.url} />
+            <PaginationNext href={nextLink.url ?? undefined} disabled={!nextLink.url} only={only} />
           </PaginationItem>
         </PaginationContent>
       </Pagination>

@@ -61,7 +61,7 @@ export default function ErrorPage({ status, message }: ErrorPageProps) {
                     <div className="flex flex-col gap-6">
                         <div>
                             <p className="text-sm font-medium text-primary">
-                                Caracoders Pro Services
+                                Alcaldía de Chacao
                             </p>
                             <p className="mt-3 text-7xl font-bold tracking-tight text-primary/20 dark:text-primary/10">
                                 {status}
@@ -101,8 +101,8 @@ export default function ErrorPage({ status, message }: ErrorPageProps) {
                         </div>
 
                         <p className="text-xs text-muted-foreground/60">
-                            MVP Autogest &mdash; Base interna segura y
-                            lista para crecer
+                            Autogestión &mdash; Portal de autogestión lista para
+                            crecer
                         </p>
                     </div>
                 </main>

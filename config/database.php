@@ -99,6 +99,26 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        'siga' => [
+            'driver' => 'pgsql',
+            'host' => env('SIGA_DB_HOST'),
+            'port' => env('SIGA_DB_PORT'),
+            'database' => env('SIGA_DB_DATABASE'),
+            'username' => env('SIGA_DB_USERNAME'),
+            'password' => env('SIGA_DB_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => 'pg_catalog',
+            'sslmode' => env('SIGA_DB_SSLMODE', 'verify-full'),
+            'sslrootcert' => env('SIGA_DB_SSLROOTCERT') ?: null,
+            'sslcert' => env('SIGA_DB_SSLCERT') ?: null,
+            'sslkey' => env('SIGA_DB_SSLKEY') ?: null,
+            'application_name' => 'autogest-siga',
+            'options' => [
+                PDO::ATTR_TIMEOUT => (int) env('SIGA_CONNECT_TIMEOUT_SECONDS', 5),
+            ],
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

@@ -4,6 +4,7 @@ namespace App\Actions\System\Users;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Payroll\EmployeeAccess;
 use Illuminate\Support\Str;
 
 class CreateUserAction
@@ -25,7 +26,7 @@ class CreateUserAction
         ])->save();
 
         $user->syncRoles(
-            Role::active()->whereIn('id', $attributes['roles'])->get()
+            Role::active()->whereNotIn('name', EmployeeAccess::laborRoles())->whereIn('id', $attributes['roles'])->get()
         );
 
         return $user->load('roles');

@@ -108,7 +108,6 @@ class TestRolesSeeder extends Seeder
     public function run(): void
     {
         $allPermissions = Permission::pluck('id', 'name');
-        $shouldGenerateFactoryFixtures = in_array((string) config('app.env'), ['local', 'testing'], true);
 
         // Create named roles with specific permission subsets
         foreach (self::NAMED_ROLES as $data) {
@@ -127,23 +126,6 @@ class TestRolesSeeder extends Seeder
                 ->all();
 
             $role->syncPermissions(Permission::whereIn('id', $permissionIds)->get());
-        }
-
-        // Fill to 50 total using factory (excluding super-admin and named roles)
-        $existingCount = Role::count();
-        $remaining = max(0, 50 - $existingCount);
-
-        if ($shouldGenerateFactoryFixtures && $remaining > 0) {
-            $permissionPool = Permission::all();
-
-            Role::factory()
-                ->count($remaining)
-                ->create()
-                ->each(function (Role $role) use ($permissionPool): void {
-                    $role->syncPermissions(
-                        $permissionPool->random(min(rand(1, 6), $permissionPool->count()))
-                    );
-                });
         }
     }
 }

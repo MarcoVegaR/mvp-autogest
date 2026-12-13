@@ -10,6 +10,7 @@ use App\Http\Requests\System\Users\UpdateUserRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Payroll\EmployeeAccess;
 use App\Services\SecurityAuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,7 +81,7 @@ class UserController extends Controller
         Gate::authorize('create', User::class);
 
         return Inertia::render('system/users/create', [
-            'roles' => Role::active()->orderBy('name')->get(),
+            'roles' => Role::active()->whereNotIn('name', EmployeeAccess::laborRoles())->orderBy('name')->get(),
             'breadcrumbs' => [
                 ['title' => 'Usuarios', 'href' => route('system.users.index', absolute: false)],
                 ['title' => 'Crear', 'href' => route('system.users.create', absolute: false)],
@@ -153,11 +154,11 @@ class UserController extends Controller
         Gate::authorize('update', $user);
 
         $user->load('roles');
-        $selectedRoleIds = $user->roles->pluck('id')->toArray();
+        $selectedRoleIds = $user->roles->whereNotIn('name', EmployeeAccess::laborRoles())->pluck('id')->toArray();
 
         return Inertia::render('system/users/edit', [
             'user' => $user,
-            'roles' => Role::active()->orderBy('name')->get(),
+            'roles' => Role::active()->whereNotIn('name', EmployeeAccess::laborRoles())->orderBy('name')->get(),
             'selectedRoleIds' => $selectedRoleIds,
             'breadcrumbs' => [
                 ['title' => 'Usuarios', 'href' => route('system.users.index', absolute: false)],
@@ -172,23 +173,26 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $data = [
-            'name' => $request->validated('name'),
-            'email' => Str::lower($request->validated('email')),
-            'is_active' => $request->boolean('is_active', $user->is_active),
-        ];
+        DB::transaction(function () use ($request, $user): void {
+            $data = [
+                'name' => $request->validated('name'),
+                'email' => Str::lower($request->validated('email')),
+                'is_active' => $request->boolean('is_active', $user->is_active),
+            ];
 
-        if ($request->filled('password')) {
-            $data['password'] = $request->validated('password');
-        }
+            if ($request->filled('password')) {
+                $data['password'] = $request->validated('password');
+            }
 
-        $user->update($data);
+            $user->update($data);
 
-        if ($request->has('roles')) {
-            $user->syncRoles(
-                Role::active()->whereIn('id', $request->validated('roles', []))->get()
-            );
-        }
+            if ($request->has('roles')) {
+                EmployeeAccess::syncOperationalRoles($user,
+                    Role::active()->whereIn('id', $request->validated('roles', []))->get()
+                );
+            }
+
+        });
 
         app(SecurityAuditService::class)->record(
             eventType: SecurityEventType::UserUpdated,

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
 import { loginContent } from '@/pages/auth/content';
 import { store } from '@/routes/login';
@@ -19,20 +18,17 @@ type Props = {
 
 export default function Login({ status, canResetPassword }: Props) {
     return (
-        <AuthLayout
-            title={loginContent.title}
-            description={loginContent.description}
-        >
+        <AuthLayout>
             <Head title="Iniciar sesión" />
 
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-5"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
                                     Correo electrónico
@@ -43,43 +39,38 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="email"
                                     required
                                     autoFocus
-                                    tabIndex={1}
                                     autoComplete="email"
                                     placeholder="nombre@empresa.com"
+                                    className="h-11 text-sm shadow-none"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Contraseña</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            {loginContent.forgotPasswordLabel}
-                                        </TextLink>
-                                    )}
-                                </div>
+                                <Label htmlFor="password">Contraseña</Label>
                                 <PasswordInput
                                     id="password"
                                     name="password"
                                     required
-                                    tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Ingresa tu contraseña"
+                                    className="h-11 text-sm shadow-none"
                                 />
                                 <InputError message={errors.password} />
+                                {canResetPassword && (
+                                    <div className="flex justify-end">
+                                        <TextLink
+                                            href={request()}
+                                            className="text-[13px] text-primary"
+                                        >
+                                            {loginContent.forgotPasswordLabel}
+                                        </TextLink>
+                                    </div>
+                                )}
                             </div>
 
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
+                            <div className="flex items-center gap-2.5">
+                                <Checkbox id="remember" name="remember" />
                                 <Label htmlFor="remember">
                                     {loginContent.rememberLabel}
                                 </Label>
@@ -87,13 +78,13 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
+                                className="h-11 w-full"
                                 disabled={processing}
                                 data-test="login-button"
                             >
-                                {processing && <Spinner />}
-                                {loginContent.primaryActionLabel}
+                                {processing
+                                    ? 'Ingresando…'
+                                    : loginContent.primaryActionLabel}
                             </Button>
                         </div>
                     </>

@@ -29,3 +29,4 @@ yarn-error.log
 /coverage
 /site
 /storage/logs/*.log
+/.siga-vistas-siga.local.sql

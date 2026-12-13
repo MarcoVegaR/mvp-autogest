@@ -6,19 +6,13 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="MVP Autogest">
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600"
-                    rel="stylesheet"
-                />
-            </Head>
+            <Head title="Autogestión · Alcaldía de Chacao" />
             <div className="flex min-h-screen items-center justify-center bg-background p-6">
                 <main className="w-full max-w-3xl rounded-3xl border border-border bg-card p-8 shadow-sm">
                     <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p className="text-sm font-medium text-primary">
-                                MVP Autogest
+                                Autogestión · Alcaldía de Chacao
                             </p>
                             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
                                 Baseline corporativo listo

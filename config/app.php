@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'MVP Autogest'),
+    'name' => env('APP_NAME', 'Autogestión'),
 
     /*
     |--------------------------------------------------------------------------

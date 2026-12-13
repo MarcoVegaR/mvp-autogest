@@ -15,9 +15,24 @@ class HelpController extends Controller
     {
         $category = $request->string('category')->trim()->toString();
         $selectedCategory = $category !== '' ? $category : null;
+        $categories = $this->catalog->categories($selectedCategory);
+
+        if ($this->isWorkerOnly($request)) {
+            $categories = array_values(array_filter(
+                $categories,
+                fn (array $helpCategory): bool => $helpCategory['key'] === 'trabajadores',
+            ));
+        } elseif ($this->isHumanResourcesOnly($request)) {
+            $categories = array_values(array_filter(
+                $categories,
+                fn (array $helpCategory): bool => $helpCategory['key'] === 'talento-humano',
+            ));
+        }
 
         return Inertia::render('help/index', [
-            'categories' => $this->catalog->categories($selectedCategory),
+            'categories' => $categories,
+            'workerOnly' => $this->isWorkerOnly($request),
+            'humanResources' => $this->isHumanResourcesOnly($request),
             'filters' => [
                 'category' => $selectedCategory,
             ],
@@ -27,8 +42,11 @@ class HelpController extends Controller
         ]);
     }
 
-    public function show(string $category, string $slug): Response
+    public function show(Request $request, string $category, string $slug): Response
     {
+        abort_if($this->isWorkerOnly($request) && $category !== 'trabajadores', 404);
+        abort_if($this->isHumanResourcesOnly($request) && $category !== 'talento-humano', 404);
+
         $article = $this->catalog->article($category, $slug);
 
         abort_if($article === null, 404);
@@ -42,5 +60,22 @@ class HelpController extends Controller
                 ['title' => $article['title']],
             ],
         ]);
+    }
+
+    private function isWorkerOnly(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user?->hasRole('trabajador') === true
+            && ! $user->can('system.users.view')
+            && ! $user->can('payroll.employees.view');
+    }
+
+    private function isHumanResourcesOnly(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user?->can('payroll.employees.view') === true
+            && ! $user->can('system.users.view');
     }
 }

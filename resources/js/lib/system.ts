@@ -3,6 +3,8 @@ import {
     Footprints,
     KeyRound,
     LayoutDashboard,
+    ReceiptText,
+    UserRoundSearch,
     ScrollText,
     Settings,
     ShieldCheck,
@@ -21,6 +23,8 @@ const iconMap: Record<string, LucideIcon> = {
     users: Users,
     eye: Eye,
     'scroll-text': ScrollText,
+    'receipt-text': ReceiptText,
+    'user-round-search': UserRoundSearch,
 };
 
 export function resolveIcon(name?: string | null): LucideIcon | undefined {
@@ -36,10 +40,18 @@ export function resolveIcon(name?: string | null): LucideIcon | undefined {
  * Centralised so every component (show pages, pickers, etc.) stays consistent.
  */
 const groupLabels: Record<string, string> = {
+    'payroll.alerts': 'Alertas de nómina',
+    'payroll.arc': 'Comprobantes AR-C',
+    'payroll.certificates': 'Constancias de trabajo',
+    'payroll.employees': 'Directorio de empleados',
+    'payroll.links': 'Vínculos y acceso a nómina',
+    'payroll.receipts': 'Recibos de nómina',
+    'payroll.sync': 'Sincronización SIGA',
     'system.roles': 'Gestión de Roles',
     'system.users': 'Gestión de Usuarios',
     'system.permissions': 'Gestión de Permisos',
     'system.audit': 'Auditoría',
+    'system.users-copilot': 'Copiloto de usuarios',
 };
 
 export function groupLabel(key: string): string {
@@ -73,6 +85,7 @@ const securityEventLabels: Record<string, string> = {
     user_activated: 'Usuario activado',
     user_deleted: 'Usuario eliminado',
     password_reset_sent: 'Restablecimiento enviado',
+    payroll_link_changed: 'Cambio de vínculo de nómina',
 };
 
 const auditableTypeLabels: Record<string, string> = {

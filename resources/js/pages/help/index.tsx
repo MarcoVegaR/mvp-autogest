@@ -25,6 +25,8 @@ export default function HelpIndex({
     breadcrumbs,
     categories,
     filters,
+    workerOnly,
+    humanResources,
 }: HelpIndexProps) {
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -70,7 +72,13 @@ export default function HelpIndex({
                 <PageHeader
                     icon={BookOpenText}
                     title="Centro de ayuda"
-                    description="Encuentra guías paso a paso para las tareas más comunes del sistema. Si es tu primera vez, empieza por los primeros pasos."
+                    description={
+                        workerOnly
+                            ? 'Guías sencillas para consultar tus documentos y usar los servicios de tu perfil.'
+                            : humanResources
+                              ? 'Guías sencillas para consultar el panel y gestionar las fichas del personal.'
+                              : 'Encuentra guías paso a paso para las tareas más comunes del sistema. Si es tu primera vez, empieza por los primeros pasos.'
+                    }
                     actions={
                         filters.category || searchQuery ? (
                             <Button
@@ -96,22 +104,39 @@ export default function HelpIndex({
                             </div>
                             <div className="flex-1 space-y-0.5">
                                 <p className="text-sm font-medium text-foreground">
-                                    ¿Primera vez en el sistema?
+                                    {workerOnly
+                                        ? '¿Necesitas consultar tus documentos?'
+                                        : humanResources
+                                          ? '¿Gestionas personal?'
+                                          : '¿Primera vez en el sistema?'}
                                 </p>
                                 <p className="text-sm text-muted-foreground">
-                                    Revisa la guía de primeros pasos para
-                                    verificar que tu cuenta esté lista.
+                                    {workerOnly
+                                        ? 'Abre el manual para aprender a usar recibos, constancias y AR-C.'
+                                        : humanResources
+                                          ? 'Abre el manual para conocer el Panel, el directorio y la ficha laboral.'
+                                          : 'Revisa la guía de primeros pasos para verificar que tu cuenta esté lista.'}
                                 </p>
                             </div>
                             <Button asChild size="sm" variant="outline">
                                 <Link
                                     href={helpShow.url({
-                                        category: 'first-steps',
-                                        slug: 'getting-started',
+                                        category: workerOnly
+                                            ? 'trabajadores'
+                                            : humanResources
+                                              ? 'talento-humano'
+                                              : 'first-steps',
+                                        slug: workerOnly
+                                            ? 'manual-del-trabajador'
+                                            : humanResources
+                                              ? 'manual-de-talento-humano'
+                                              : 'getting-started',
                                     })}
                                     prefetch
                                 >
-                                    Comenzar
+                                    {workerOnly || humanResources
+                                        ? 'Abrir manual'
+                                        : 'Comenzar'}
                                 </Link>
                             </Button>
                         </CardContent>

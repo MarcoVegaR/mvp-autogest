@@ -29,6 +29,8 @@ export type HelpArticle = HelpArticleSummary & {
 
 export type HelpIndexProps = {
     categories: HelpCategory[];
+    workerOnly: boolean;
+    humanResources: boolean;
     filters: {
         category?: string | null;
     };

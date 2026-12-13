@@ -40,7 +40,6 @@ class TestUsersSeeder extends Seeder
     public function run(): void
     {
         $rolesByName = Role::pluck('id', 'name');
-        $shouldGenerateFactoryFixtures = in_array((string) config('app.env'), ['local', 'testing'], true);
 
         // Create named users with specific role assignments
         foreach (self::NAMED_USERS as $data) {
@@ -60,25 +59,6 @@ class TestUsersSeeder extends Seeder
                 ->all();
 
             $user->syncRoles(Role::whereIn('id', $roleIds)->get());
-        }
-
-        // Fill to 50 total using factory (excluding admin and named users)
-        $existingCount = User::count();
-        $remaining = max(0, 50 - $existingCount);
-
-        if ($shouldGenerateFactoryFixtures && $remaining > 0) {
-            $assignableRoles = Role::active()->where('name', '!=', 'super-admin')->get();
-
-            User::factory()
-                ->count($remaining)
-                ->sequence(fn ($sequence): array => [
-                    'email' => sprintf('test-user-%02d@example.com', $sequence->index + 1),
-                ])
-                ->create()
-                ->each(function (User $user) use ($assignableRoles): void {
-                    $rolesToAssign = $assignableRoles->random(min(rand(1, 3), $assignableRoles->count()));
-                    $user->syncRoles($rolesToAssign);
-                });
         }
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\System\Users\SyncRolesRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Payroll\EmployeeAccess;
 use App\Services\SecurityAuditService;
 use Illuminate\Http\RedirectResponse;
 use Spatie\Permission\PermissionRegistrar;
@@ -22,7 +23,7 @@ class SyncUserRolesController extends Controller
     {
         $newRoles = Role::active()->whereIn('id', $request->validated('roles'))->get();
 
-        $user->syncRoles($newRoles);
+        EmployeeAccess::syncOperationalRoles($user, $newRoles);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
@@ -33,7 +34,7 @@ class SyncUserRolesController extends Controller
             metadata: [
                 'target_user_id' => $user->id,
                 'email' => $user->email,
-                'roles' => $newRoles->pluck('name')->all(),
+                'roles' => $user->roles()->pluck('name')->all(),
             ],
         );
 

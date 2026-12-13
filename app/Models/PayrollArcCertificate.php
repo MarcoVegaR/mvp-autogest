@@ -27,7 +27,13 @@ class PayrollArcCertificate extends Model
 {
     protected function casts(): array
     {
-        return ['source_data' => 'array', 'tax_year' => 'integer', 'held' => 'boolean'];
+        return [
+            'annual_listed_remuneration' => 'decimal:2',
+            'annual_income_tax_withheld' => 'decimal:2',
+            'source_data' => 'array',
+            'tax_year' => 'integer',
+            'held' => 'boolean',
+        ];
     }
 
     #[Scope]

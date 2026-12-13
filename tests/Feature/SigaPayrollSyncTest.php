@@ -373,7 +373,7 @@ it('retains conflicting documents, accepts a corrected identity and records only
     runSigaFixture($documents, SigaDataset::Arc);
     expect($stored->fresh()->publication_status)->toBe('held')
         ->and($arc->fresh()->held)->toBeFalse()
-        ->and($arc->fresh()->annual_income_tax_withheld)->toBe(0.55)
+        ->and($arc->fresh()->annual_income_tax_withheld)->toBe('0.55')
         ->and($arc->monthlies()->sole()->source_data['income_tax_withheld'])->toBe('0.55')
         ->and($employee->arcCertificates()->exists())->toBeTrue()
         ->and(PayrollChange::where('code', 'receipt_employer_contribution_mismatch')->count())->toBe(1);

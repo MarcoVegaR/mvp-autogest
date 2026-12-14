@@ -33,6 +33,7 @@ enum SecurityEventType: string
     case PayrollReceiptListViewed = 'payroll_receipt_list_viewed';
     case PayrollReceiptViewed = 'payroll_receipt_viewed';
     case PayrollReceiptIssued = 'payroll_receipt_issued';
+    case PayrollCertificateIssued = 'payroll_certificate_issued';
 
     public function label(): string
     {
@@ -56,6 +57,7 @@ enum SecurityEventType: string
             self::PayrollReceiptListViewed => 'Consulta del listado de recibos',
             self::PayrollReceiptViewed => 'Consulta de recibo de nómina',
             self::PayrollReceiptIssued => 'Emisión de comprobante de recibo',
+            self::PayrollCertificateIssued => 'Emisión de constancia de trabajo',
             self::UserCreated => 'Usuario creado',
             self::UserUpdated => 'Usuario actualizado',
             self::UserDeactivated => 'Usuario desactivado',

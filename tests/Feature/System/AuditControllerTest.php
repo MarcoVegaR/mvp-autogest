@@ -57,6 +57,21 @@ it('returns the unified audit index with filter options and navigation visibilit
         );
 });
 
+it('shows employment certificate issuance events in the audit index', function () {
+    $admin = User::factory()->withSuperAdmin()->withTwoFactor()->create();
+    createSecurityAudit(eventType: SecurityEventType::PayrollCertificateIssued);
+
+    $rows = $this->actingAs($admin)
+        ->get(route('system.audit.index'))
+        ->assertOk()
+        ->inertiaProps('events.data');
+
+    $certificateEvent = collect($rows)->firstWhere('event', 'payroll_certificate_issued');
+
+    expect($certificateEvent)->not->toBeNull()
+        ->and($certificateEvent['event_label'])->toBe('Emisión de constancia de trabajo');
+});
+
 it('marks date-only overrides as active filters in the audit index props', function () {
     $admin = User::factory()->withSuperAdmin()->withTwoFactor()->create();
 

@@ -21,5 +21,6 @@ it('returns the expected spanish labels for every security event type', function
         ->and(SecurityEventType::UserDeactivated->label())->toBe('Usuario desactivado')
         ->and(SecurityEventType::UserActivated->label())->toBe('Usuario activado')
         ->and(SecurityEventType::UserDeleted->label())->toBe('Usuario eliminado')
+        ->and(SecurityEventType::PayrollCertificateIssued->label())->toBe('Emisión de constancia de trabajo')
         ->and(SecurityEventType::PasswordResetSent->label())->toBe('Restablecimiento enviado');
 });

@@ -1,6 +1,9 @@
 import { Head } from '@inertiajs/react';
 import { Info, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 
+import { formatSigaText } from '@/lib/siga-display';
+import { formatAmount, formatPaymentDate } from '../receipts/receipt-display';
+
 type Props = {
     valid: boolean;
     documentType: string;
@@ -9,6 +12,15 @@ type Props = {
     status: 'issued' | 'superseded' | 'annulled';
     experimental: boolean;
     period: string | null;
+    comparison: {
+        holder: string | null;
+        jobTitle?: string | null;
+        unit?: string | null;
+        hireDate?: string | null;
+        issuer?: string | null;
+        documentNumber?: string | null;
+        netTotal?: number | null;
+    } | null;
 };
 
 const documentLabels: Record<string, string> = {
@@ -61,10 +73,35 @@ export default function VerifyDocument({
     status,
     experimental,
     period,
+    comparison,
 }: Props) {
     const documentLabel = documentLabels[documentType] ?? 'Documento';
     const result = verificationStates[valid ? status : 'invalid'];
     const ResultIcon = result.icon;
+    const comparisonFields = comparison
+        ? [
+              [
+                  'Cargo',
+                  comparison.jobTitle && formatSigaText(comparison.jobTitle),
+              ],
+              [
+                  'Adscripción',
+                  comparison.unit && formatSigaText(comparison.unit),
+              ],
+              [
+                  'Fecha de ingreso',
+                  comparison.hireDate && formatPaymentDate(comparison.hireDate),
+              ],
+              ['Firmante', comparison.issuer],
+              ['Número de recibo', comparison.documentNumber],
+              [
+                  'Neto a pagar',
+                  comparison.netTotal != null
+                      ? `Bs. ${formatAmount(comparison.netTotal)}`
+                      : null,
+              ],
+          ].filter(([, value]) => value)
+        : [];
 
     return (
         <>
@@ -127,6 +164,43 @@ export default function VerifyDocument({
                                 </div>
                             </div>
 
+                            {comparison && (
+                                <section
+                                    aria-labelledby="comparison-title"
+                                    className="border-b border-stone-200 pb-6 dark:border-stone-800"
+                                >
+                                    <h2
+                                        id="comparison-title"
+                                        className="text-sm font-semibold"
+                                    >
+                                        Datos de la emisión original
+                                    </h2>
+                                    <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                                        <div className="sm:col-span-2">
+                                            <dt className="text-stone-600 dark:text-stone-400">
+                                                Titular
+                                            </dt>
+                                            <dd className="mt-1 text-xl font-semibold">
+                                                {comparison.holder ??
+                                                    'No disponible'}
+                                            </dd>
+                                        </div>
+                                        {comparisonFields.map(
+                                            ([label, value]) => (
+                                                <div key={label}>
+                                                    <dt className="text-stone-600 dark:text-stone-400">
+                                                        {label}
+                                                    </dt>
+                                                    <dd className="mt-1 font-medium">
+                                                        {value}
+                                                    </dd>
+                                                </div>
+                                            ),
+                                        )}
+                                    </dl>
+                                </section>
+                            )}
+
                             <dl className="grid gap-5 text-sm sm:grid-cols-2">
                                 <div>
                                     <dt className="text-stone-600 dark:text-stone-400">
@@ -177,9 +251,9 @@ export default function VerifyDocument({
                     </section>
 
                     <footer className="mt-5 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                        La consulta verifica el registro en Autogestión. No
-                        certifica que una copia impresa coincida con el original
-                        ni sustituye la validación institucional.
+                        Compara los datos de esta página con tu copia. Si alguno
+                        no coincide, no la aceptes como válida. Un código QR
+                        puede copiarse de otro documento.
                     </footer>
                 </main>
             </div>

@@ -313,14 +313,14 @@ export default function Show({
                             </tfoot>
                         </table>
 
-                        <section className="receipt-document-end flex flex-wrap items-center justify-between gap-3">
+                        <section className="receipt-document-end flex flex-col-reverse items-center gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:justify-between print:flex-row print:justify-between">
                             {(!isHrView || issuancePreview) &&
                                 verificationQrUrl && (
                                     <DocumentVerification
                                         qrUrl={verificationQrUrl}
                                     />
                                 )}
-                            <div className="receipt-net ml-auto flex w-full max-w-sm items-end justify-between gap-4 rounded-xl border border-primary/30 bg-slate-50 px-5 py-4">
+                            <div className="receipt-net flex w-full max-w-sm items-baseline justify-between gap-4 rounded-md border border-slate-300 bg-slate-50 px-5 py-3 sm:ml-auto print:ml-auto">
                                 <span className="text-sm font-medium">
                                     Neto a pagar{' '}
                                     <span className="text-xs text-slate-600">

@@ -196,7 +196,7 @@ export default function Certificate({
                         </div>
 
                         {verificationQrUrl && (
-                            <div className="mt-10">
+                            <div className="mt-8 flex justify-center">
                                 <DocumentVerification
                                     qrUrl={verificationQrUrl}
                                 />

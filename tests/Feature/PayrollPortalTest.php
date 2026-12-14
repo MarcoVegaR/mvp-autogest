@@ -440,11 +440,18 @@ it('verifies certificate content against its registered snapshot from the signed
 
     $this->get($verificationUrl)
         ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
         ->assertInertia(fn (Assert $page) => $page
             ->component('payroll/documents/verify')
             ->where('valid', true)
             ->where('status', 'issued')
             ->where('experimental', false)
+            ->where('comparison.holder', 'Trabajador de prueba')
+            ->where('comparison.jobTitle', 'Analista')
+            ->where('comparison.unit', 'Tecnología')
+            ->where('comparison.hireDate', '2017-08-12')
+            ->has('comparison.issuer')
+            ->has('comparison', 5)
             ->missing('snapshot')
             ->missing('national_id'));
 
@@ -507,6 +514,10 @@ it('verifies receipt content against its registered snapshot from the QR URL', f
             ->where('status', 'issued')
             ->where('experimental', true)
             ->where('period', 'enero de 2026')
+            ->where('comparison.holder', 'Trabajador de prueba')
+            ->where('comparison.documentNumber', 'DOC-001')
+            ->where('comparison.netTotal', 90)
+            ->has('comparison', 3)
             ->missing('snapshot')
             ->missing('auth')
             ->missing('errors')
@@ -603,6 +614,7 @@ it('does not expose any snapshot fields when an issuance hash no longer matches'
         ->assertInertia(fn (Assert $page) => $page
             ->where('valid', false)
             ->where('period', null)
+            ->where('comparison', null)
             ->missing('snapshot')
             ->missing('employee_name')
             ->missing('net_total'));

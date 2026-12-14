@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ReceiptController extends Controller
 {
@@ -266,16 +267,32 @@ class ReceiptController extends Controller
         ]);
     }
 
-    public function verifyDocument(Request $request, PayrollDocumentIssuance $issuance): Response
+    public function verifyDocument(Request $request, PayrollDocumentIssuance $issuance): HttpResponse
     {
         abort_unless($this->hasValidDocumentSignature($request), 403);
 
         $snapshot = $issuance->snapshot;
         $calculatedHash = $this->snapshotHash($snapshot);
         $valid = hash_equals($issuance->content_hash, $calculatedHash);
+        $status = app(PayrollDocumentLifecycle::class)->status($issuance);
         $period = $valid ? match ($issuance->document_type) {
             'receipt' => $snapshot['period'] ?? null,
             'arc' => isset($snapshot['tax_year']) ? 'Ejercicio fiscal '.$snapshot['tax_year'] : null,
+            default => null,
+        } : null;
+        $comparison = $valid && $status === 'issued' ? match ($issuance->document_type) {
+            'certificate' => [
+                'holder' => $snapshot['employee_name'] ?? null,
+                'jobTitle' => $snapshot['positions'][0]['job_title'] ?? null,
+                'unit' => $snapshot['positions'][0]['organizational_unit_name'] ?? null,
+                'hireDate' => $snapshot['hire_date'] ?? null,
+                'issuer' => $snapshot['issuer_name'] ?? null,
+            ],
+            'receipt' => [
+                'holder' => $snapshot['employee_name'] ?? null,
+                'documentNumber' => $snapshot['document_number'] ?? null,
+                'netTotal' => isset($snapshot['net_total']) ? (float) $snapshot['net_total'] : null,
+            ],
             default => null,
         } : null;
 
@@ -284,13 +301,18 @@ class ReceiptController extends Controller
             'documentType' => $issuance->document_type,
             'reference' => strtoupper(substr(str_replace('-', '', $issuance->id), 0, 12)),
             'issuedAt' => $issuance->issued_at->toIso8601String(),
-            'status' => app(PayrollDocumentLifecycle::class)->status($issuance),
+            'status' => $status,
             'experimental' => $issuance->document_type !== 'certificate' || $issuance->template_version !== self::CERTIFICATE_TEMPLATE,
             'period' => $period,
+            'comparison' => $comparison,
+        ])->toResponse($request)->withHeaders([
+            'Cache-Control' => 'private, no-store',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
 
-    public function verificationQr(Request $request, PayrollDocumentIssuance $issuance): \Symfony\Component\HttpFoundation\Response
+    public function verificationQr(Request $request, PayrollDocumentIssuance $issuance): HttpResponse
     {
         abort_unless($this->hasValidDocumentSignature($request), 403);
 
@@ -298,7 +320,7 @@ class ReceiptController extends Controller
             'payroll.documents.verify',
             ['issuance' => $issuance->id],
         );
-        $renderer = new ImageRenderer(new RendererStyle(240), new SvgImageBackEnd);
+        $renderer = new ImageRenderer(new RendererStyle(360), new SvgImageBackEnd);
         $svg = (new Writer($renderer))->writeString($verificationUrl);
 
         return response($svg, 200, [

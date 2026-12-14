@@ -277,11 +277,6 @@
         break-inside: avoid;
     }
 
-    .receipt-paper .document-verification img {
-        width: 0.65in;
-        height: 0.65in;
-    }
-
     .receipt-document-end {
         flex-wrap: nowrap;
         gap: 0.12in;

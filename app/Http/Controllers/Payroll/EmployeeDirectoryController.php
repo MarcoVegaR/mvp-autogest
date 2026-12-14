@@ -66,15 +66,12 @@ class EmployeeDirectoryController extends Controller
     private function availableActions(EmployeeDirectoryRequest $request): array
     {
         $actions = [];
-        $demoRoutes = app()->environment('local', 'testing') ? config('payroll-directory.demo_routes') : [];
+        $demoRoutes = EmployeeAccess::canAccessPilotDocuments($request->user()) ? config('payroll-directory.demo_routes') : [];
 
         foreach (self::ACTIONS as $action => [$permission, $label]) {
             $name = config("payroll-directory.routes.{$action}");
             if (! $name && isset($demoRoutes[$action])) {
                 $name = $demoRoutes[$action];
-                if ($action === 'certificate') {
-                    $permission = 'payroll.certificates.view-any';
-                }
             }
 
             $route = $name ? Route::getRoutes()->getByName($name) : null;

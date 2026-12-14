@@ -325,23 +325,34 @@ it('issues a printable employment certificate in one request for a linked worker
         ->where('verificationQrUrl', fn (string $url): bool => str_contains($url, $replacementId)));
 });
 
-it('requires production approval of the active SIGA issuer to emit a certificate', function (): void {
+it('requires production approval of the active SIGA issuer to emit a certificate', function (bool $isHr): void {
     $this->app->instance('env', 'production');
     $this->withoutMiddleware(PreventRequestForgery::class);
     $issuer = makeCertificateIssuer();
     $worker = User::factory()->create()->assignRole('trabajador');
-    makePayrollReceiptFor($worker);
-    $this->actingAs($worker);
+    $employee = makePayrollReceiptFor($worker)->employee;
+    $operator = $isHr ? User::factory()->create()->assignRole('rrhh') : $worker;
+    $issueUrl = $isHr ? route('payroll.employees.certificate.issue', $employee) : route('payroll.certificate.issue-own');
+    $viewUrl = $isHr ? route('payroll.employees.certificate', $employee) : route('payroll.certificate');
+    $this->actingAs($operator);
+
+    config(['payroll-access.approved_certificate_issuer' => null]);
+    $this->post($issueUrl)->assertSessionHasErrors('certificate');
 
     config(['payroll-access.approved_certificate_issuer' => 'Otra persona']);
-    $this->post(route('payroll.certificate.issue-own'))->assertSessionHasErrors('certificate');
+    $this->post($issueUrl)->assertSessionHasErrors('certificate');
     expect(PayrollDocumentIssuance::count())->toBe(0);
 
     config(['payroll-access.approved_certificate_issuer' => $issuer->name]);
-    $this->post(route('payroll.certificate.issue-own'))->assertRedirect(route('payroll.certificate'));
-    $this->get(route('payroll.certificate'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('isIssued', true)->where('issuerName', $issuer->name));
-});
+    $this->post($issueUrl)->assertRedirect($viewUrl)->assertSessionHasNoErrors();
+    expect(PayrollDocumentIssuance::sole()->issued_by)->toBe($operator->id);
+    $this->get($viewUrl)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('isIssued', true)
+            ->where('issuerName', $issuer->name)
+            ->has('verificationUrl')
+            ->has('verificationQrUrl'));
+})->with(['worker' => false, 'HR' => true]);
 
 it('allows hr to view a selected employee certificate with the shared letterhead', function (): void {
     makeCertificateIssuer();
@@ -935,7 +946,7 @@ it('searches the employee directory by first or last name', function (): void {
             ->where('employees.data.0.name', 'María Fernanda Gómez Pérez'));
 });
 
-it('opens the demo documents from employee actions only with the corresponding permission and environment', function (): void {
+it('opens HR documents from employee actions only with the corresponding permission and pilot access', function (): void {
     $employee = makePayrollReceiptFor(User::factory()->create())->employee;
     $outsideChacao = PayrollEmployee::factory()->create(['entity_code' => '0000000002']);
     $operator = User::factory()->create()->givePermissionTo('payroll.employees.view');
@@ -983,6 +994,41 @@ it('opens the demo documents from employee actions only with the corresponding p
     foreach ([$receipts, $certificate, $arc] as $url) {
         $this->get($url)->assertNotFound();
     }
+
+    config(['payroll-access.pilot_user_ids' => [(string) $operator->id]]);
+    $this->get($directory)->assertInertia(fn (Assert $page) => $page
+        ->where('employees.data.0.actions', $actions));
+    foreach ([$receipts, $certificate, $arc] as $url) {
+        $this->get($url)->assertOk();
+    }
+    $this->get(route('payroll.employees.arc', $outsideChacao))->assertNotFound();
+    $operator->revokePermissionTo('payroll.arc.view-any');
+    $this->get($arc)->assertForbidden();
+});
+
+it('restricts production self-service receipts and AR-C to pilot accounts with their own access', function (): void {
+    $worker = User::factory()->create()->assignRole('trabajador');
+    $receipt = makePayrollReceiptFor($worker);
+    $other = User::factory()->create()->assignRole('trabajador');
+    $otherReceipt = makePayrollReceiptFor($other);
+    $receipts = route('payroll.receipts.index');
+    $arc = route('payroll.arc.own');
+
+    $this->app->instance('env', 'production');
+    config(['payroll-access.pilot_user_ids' => [(string) $worker->id]]);
+
+    $this->actingAs($other)->get($receipts)->assertNotFound();
+    $this->get($arc)->assertNotFound();
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('latestReceipt', null)->has('monthlyNet', 0)->has('deductionConcepts', 0));
+    $this->actingAs($worker)->get($receipts)->assertOk();
+    $this->get($arc)->assertOk();
+    $this->get(route('payroll.receipts.show', $receipt))->assertOk();
+    $this->get(route('payroll.receipts.show', $otherReceipt))->assertNotFound();
+
+    $receipt->employee->link()->update(['access_enabled' => false]);
+    $this->get($receipts)->assertForbidden();
+    $this->get($arc)->assertForbidden();
 });
 
 it('separates HR receipt consultation from issuance and audits each consultation once', function (): void {

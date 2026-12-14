@@ -37,11 +37,27 @@ final class EmployeeAccess
         });
     }
 
+    public static function canAccessPilotDocuments(User $user): bool
+    {
+        return app()->environment('local', 'testing')
+            || in_array((string) $user->getKey(), config('payroll-access.pilot_user_ids'), true);
+    }
+
     public static function canViewReceipts(User $user): bool
     {
+        return self::canViewOwnDocument($user, 'payroll.receipts.view-own');
+    }
+
+    public static function canViewArcCertificates(User $user): bool
+    {
+        return self::canViewOwnDocument($user, 'payroll.arc.view-own');
+    }
+
+    private static function canViewOwnDocument(User $user, string $permission): bool
+    {
         return $user->is_active
-            && app()->environment('local', 'testing')
-            && $user->can('payroll.receipts.view-own')
+            && self::canAccessPilotDocuments($user)
+            && $user->can($permission)
             && $user->payrollEmployeeLink()->where('access_enabled', true)
                 ->whereHas('employee', fn ($query) => $query->where('entity_code', config('siga.entity'))->where('historical_only', false))->exists();
     }

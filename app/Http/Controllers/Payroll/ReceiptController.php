@@ -36,7 +36,7 @@ class ReceiptController extends Controller
 
     public function index(Request $request): Response
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         abort_unless(EmployeeAccess::canViewReceipts($request->user()), 403);
 
         $employee = $this->authorizedEmployee($request);
@@ -79,7 +79,7 @@ class ReceiptController extends Controller
 
     public function show(Request $request, PayrollReceipt $receipt): Response
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         abort_unless(EmployeeAccess::canViewReceipts($request->user()), 403);
 
         $employee = $this->authorizedEmployee($request);
@@ -104,7 +104,7 @@ class ReceiptController extends Controller
     public function employeeCertificate(Request $request, PayrollEmployee $employee): Response
     {
         $this->authorizeEmployeeDocument($request, $employee, 'payroll.certificates.view-any');
-        abort_unless(app()->environment('local', 'testing') || filled(config('payroll-access.approved_certificate_issuer')), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()) || filled(config('payroll-access.approved_certificate_issuer')), 404);
         $this->auditReceiptLookup($request, $employee);
 
         return $this->certificateResponse($employee, true);
@@ -134,7 +134,7 @@ class ReceiptController extends Controller
 
     public function myArcCertificates(Request $request): Response
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         Gate::authorize('payroll.arc.view-own');
         $employee = $this->authorizedEmployee($request);
 
@@ -147,7 +147,7 @@ class ReceiptController extends Controller
 
     public function myArcCertificate(Request $request, PayrollArcCertificate $certificate): Response
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         Gate::authorize('payroll.arc.view-own');
         $employee = $this->authorizedEmployee($request);
 
@@ -779,7 +779,7 @@ class ReceiptController extends Controller
 
     private function authorizeDemoEmployee(Request $request, ?PayrollEmployee $employee, string $permission): void
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         $this->authorizeEmployeeDocument($request, $employee, $permission);
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PayrollReceipt;
 use App\Models\PayrollReceiptItem;
+use App\Services\Payroll\EmployeeAccess;
 use App\Services\Payroll\HumanResourcesDashboard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,12 +24,16 @@ class DashboardController extends Controller
                     ->where('historical_only', false))
                 ->first()?->employee;
 
+            $payrollEmployee = $employee !== null && $user->is_active
+                && EmployeeAccess::canAccessPilotDocuments($user) && $user->can('payroll.receipts.view-own')
+                ? $employee
+                : null;
             $periodStart = now()->startOfMonth()->subMonths(11)->toDateString();
             $periodEnd = now()->toDateString();
-            $deductions = $employee === null
+            $deductions = $payrollEmployee === null
                 ? ['total' => 0.0, 'concepts' => []]
-                : $this->deductionSummary($employee->id, $periodStart, $periodEnd);
-            $latestReceipt = $employee?->receipts()
+                : $this->deductionSummary($payrollEmployee->id, $periodStart, $periodEnd);
+            $latestReceipt = $payrollEmployee?->receipts()
                 ->published()
                 ->whereIn('source_status', config('payroll-access.my_receipts_payroll_statuses', [3]))
                 ->whereNotIn('payroll_code', config('payroll-access.my_receipts_excluded_payroll_codes', []))
@@ -48,7 +53,7 @@ class DashboardController extends Controller
                     'employment_status' => $employee->employment_status,
                     'positions' => $employee->positions ?? [],
                 ],
-                'monthlyNet' => $employee === null ? [] : $this->monthlyNet($employee->id),
+                'monthlyNet' => $payrollEmployee === null ? [] : $this->monthlyNet($payrollEmployee->id),
                 'deductionsTotal' => $deductions['total'],
                 'deductionConcepts' => $deductions['concepts'],
                 'latestReceipt' => $latestReceipt === null ? null : [
@@ -63,7 +68,8 @@ class DashboardController extends Controller
         }
 
         if (! $user->hasRole('super-admin') && $user->can('payroll.employees.view')) {
-            $canViewPayroll = $user->can('payroll.receipts.view-any');
+            $canViewPayroll = $user->is_active && EmployeeAccess::canAccessPilotDocuments($user)
+                && $user->can('payroll.receipts.view-any');
             $view = $request->query('view') === 'payroll' && $canViewPayroll ? 'payroll' : 'people';
             $month = $request->validate([
                 'month' => ['nullable', 'date_format:Y-m'],

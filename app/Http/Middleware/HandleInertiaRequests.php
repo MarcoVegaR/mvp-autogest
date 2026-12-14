@@ -123,8 +123,12 @@ class HandleInertiaRequests extends Middleware
                         ]] : []),
                         ...($user?->hasRole('trabajador') ? [
                             ['title' => 'Mi constancia', 'href' => route('payroll.certificate', absolute: false), 'icon' => 'file-badge'],
-                            ['title' => 'Mis AR-C', 'href' => route('payroll.arc.own', absolute: false), 'icon' => 'files'],
                         ] : []),
+                        ...($user && EmployeeAccess::canViewArcCertificates($user) ? [[
+                            'title' => 'Mis AR-C',
+                            'href' => route('payroll.arc.own', absolute: false),
+                            'icon' => 'files',
+                        ]] : []),
                     ],
                     'starterPromoLinksRemoved' => true,
                 ],

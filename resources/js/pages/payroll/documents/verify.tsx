@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { Info, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 
 type Props = {
     valid: boolean;
@@ -16,10 +17,34 @@ const documentLabels: Record<string, string> = {
     arc: 'AR-C',
 };
 
-const statusLabels: Record<Props['status'], string> = {
-    issued: 'Emitida',
-    superseded: 'Sustituida',
-    annulled: 'Anulada',
+const verificationStates = {
+    issued: {
+        title: 'Emisión vigente',
+        description: 'La emisión está registrada y sus datos no han cambiado.',
+        icon: ShieldCheck,
+        style: 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100',
+    },
+    superseded: {
+        title: 'Emisión sustituida',
+        description:
+            'Se emitió una versión posterior. Solicita el documento actualizado a su titular.',
+        icon: ShieldAlert,
+        style: 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100',
+    },
+    annulled: {
+        title: 'Emisión anulada',
+        description:
+            'Este documento ya no está vigente. Consulta con Talento Humano si necesitas aclarar su estado.',
+        icon: ShieldX,
+        style: 'border-red-200 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
+    },
+    invalid: {
+        title: 'No se pudo verificar la emisión',
+        description:
+            'No pudimos confirmar la integridad del registro. Consulta con Talento Humano antes de utilizar el documento.',
+        icon: ShieldAlert,
+        style: 'border-red-200 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
+    },
 };
 
 const issuedAtFormat = new Intl.DateTimeFormat('es-VE', {
@@ -37,82 +62,127 @@ export default function VerifyDocument({
     experimental,
     period,
 }: Props) {
+    const documentLabel = documentLabels[documentType] ?? 'Documento';
+    const result = verificationStates[valid ? status : 'invalid'];
+    const ResultIcon = result.icon;
+
     return (
         <>
-            <Head title="Verificación de documento" />
-            <main className="mx-auto max-w-2xl px-4 py-12">
-                <section className="space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                            Alcaldía del Municipio Chacao
-                        </p>
-                        <h1 className="mt-2 text-2xl font-semibold">
-                            Verificación de documento
-                        </h1>
+            <Head title={`Verificación de ${documentLabel.toLowerCase()}`} />
+            <div className="min-h-dvh bg-stone-100 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+                <header className="border-t-4 border-t-[#f08319] bg-[#292725] text-white">
+                    <div className="mx-auto flex max-w-3xl items-center gap-4 px-5 py-5 sm:px-8">
+                        <div className="grid size-14 shrink-0 place-items-center rounded-md bg-white p-2">
+                            <img
+                                src="/images/payroll/chacao-logo.png"
+                                alt=""
+                                width={300}
+                                height={246}
+                                className="h-auto w-full"
+                            />
+                        </div>
+                        <div>
+                            <p className="text-xs font-semibold tracking-wider text-[#ffb36e] uppercase">
+                                Autogestión · Chacao
+                            </p>
+                            <p className="mt-1 text-sm font-medium sm:text-base">
+                                Alcaldía del Municipio Chacao
+                            </p>
+                        </div>
                     </div>
+                </header>
 
-                    <div
-                        role={valid ? 'status' : 'alert'}
-                        className={`rounded-lg border p-4 ${valid ? 'border-border' : 'border-destructive/50 text-destructive'}`}
+                <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-14">
+                    <section
+                        aria-labelledby="document-title"
+                        className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900"
                     >
-                        <p className="font-semibold">
-                            {valid
-                                ? 'Integridad del registro confirmada'
-                                : 'No se pudo confirmar la integridad'}
-                        </p>
-                        <p className="mt-1 text-sm">
-                            Estado de la emisión: {statusLabels[status]}
-                        </p>
-                    </div>
+                        <div className="border-b border-stone-200 px-5 py-7 sm:px-9 sm:py-9 dark:border-stone-800">
+                            <p className="text-xs font-semibold tracking-wider text-stone-600 uppercase dark:text-stone-400">
+                                Verificación de documentos
+                            </p>
+                            <h1
+                                id="document-title"
+                                className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl"
+                            >
+                                {documentLabel}
+                            </h1>
+                        </div>
 
-                    {experimental && (
-                        <p className="rounded-lg bg-muted p-4 text-sm">
-                            Documento experimental. Esta consulta verifica el
-                            registro de Autogestión; no constituye firma
-                            electrónica ni otorga validez oficial.
-                        </p>
-                    )}
-
-                    <dl className="grid gap-4 text-sm sm:grid-cols-2">
-                        <div>
-                            <dt className="text-muted-foreground">Tipo</dt>
-                            <dd className="font-medium">
-                                {documentLabels[documentType] ??
-                                    'Documento experimental'}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground">
-                                Referencia
-                            </dt>
-                            <dd className="font-medium">{reference}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-muted-foreground">
-                                Fecha de emisión
-                            </dt>
-                            <dd className="font-medium">
-                                {issuedAtFormat.format(new Date(issuedAt))}
-                            </dd>
-                        </div>
-                        {period && (
-                            <div>
-                                <dt className="text-muted-foreground">
-                                    Período
-                                </dt>
-                                <dd className="font-medium">{period}</dd>
+                        <div className="space-y-6 p-5 sm:p-9">
+                            <div
+                                className={`flex items-start gap-3 rounded-lg border border-l-4 p-4 sm:p-5 ${result.style}`}
+                            >
+                                <ResultIcon
+                                    aria-hidden="true"
+                                    className="mt-0.5 size-6 shrink-0"
+                                />
+                                <div>
+                                    <h2 className="font-semibold">
+                                        {result.title}
+                                    </h2>
+                                    <p className="mt-1 text-sm leading-relaxed">
+                                        {result.description}
+                                    </p>
+                                </div>
                             </div>
-                        )}
-                    </dl>
 
-                    <p className="border-t pt-4 text-xs text-muted-foreground">
-                        La comprobación confirma únicamente que el registro
-                        existe y que su instantánea no ha cambiado. No demuestra
-                        que una copia impresa coincida íntegramente con el
-                        original ni sustituye la validación institucional.
-                    </p>
-                </section>
-            </main>
+                            <dl className="grid gap-5 text-sm sm:grid-cols-2">
+                                <div>
+                                    <dt className="text-stone-600 dark:text-stone-400">
+                                        Referencia
+                                    </dt>
+                                    <dd className="mt-1 font-mono font-semibold tracking-wider">
+                                        {reference}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-stone-600 dark:text-stone-400">
+                                        Fecha de emisión
+                                    </dt>
+                                    <dd className="mt-1 font-medium">
+                                        <time dateTime={issuedAt}>
+                                            {issuedAtFormat.format(
+                                                new Date(issuedAt),
+                                            )}
+                                        </time>
+                                    </dd>
+                                </div>
+                                {period && (
+                                    <div>
+                                        <dt className="text-stone-600 dark:text-stone-400">
+                                            Período
+                                        </dt>
+                                        <dd className="mt-1 font-medium">
+                                            {period}
+                                        </dd>
+                                    </div>
+                                )}
+                            </dl>
+
+                            {experimental && (
+                                <div className="flex items-start gap-2 rounded-md bg-stone-100 p-3 text-sm dark:bg-stone-800">
+                                    <Info
+                                        aria-hidden="true"
+                                        className="mt-0.5 size-4 shrink-0"
+                                    />
+                                    <p>
+                                        <strong>Documento experimental.</strong>{' '}
+                                        Esta consulta no constituye una firma
+                                        electrónica ni otorga validez oficial.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+
+                    <footer className="mt-5 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                        La consulta verifica el registro en Autogestión. No
+                        certifica que una copia impresa coincida con el original
+                        ni sustituye la validación institucional.
+                    </footer>
+                </main>
+            </div>
         </>
     );
 }

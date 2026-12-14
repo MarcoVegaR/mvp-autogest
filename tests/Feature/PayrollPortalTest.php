@@ -946,7 +946,7 @@ it('searches the employee directory by first or last name', function (): void {
             ->where('employees.data.0.name', 'María Fernanda Gómez Pérez'));
 });
 
-it('opens HR documents from employee actions only with the corresponding permission and pilot access', function (): void {
+it('opens HR receipts and AR-C in production with the corresponding permissions', function (): void {
     $employee = makePayrollReceiptFor(User::factory()->create())->employee;
     $outsideChacao = PayrollEmployee::factory()->create(['entity_code' => '0000000002']);
     $operator = User::factory()->create()->givePermissionTo('payroll.employees.view');
@@ -990,37 +990,30 @@ it('opens HR documents from employee actions only with the corresponding permiss
 
     $this->app->instance('env', 'production');
     $this->get($directory)->assertInertia(fn (Assert $page) => $page
-        ->has('employees.data.0.actions', 0));
-    foreach ([$receipts, $certificate, $arc] as $url) {
-        $this->get($url)->assertNotFound();
-    }
-
-    config(['payroll-access.pilot_user_ids' => [(string) $operator->id]]);
-    $this->get($directory)->assertInertia(fn (Assert $page) => $page
-        ->where('employees.data.0.actions', $actions));
-    foreach ([$receipts, $certificate, $arc] as $url) {
-        $this->get($url)->assertOk();
-    }
+        ->where('employees.data.0.actions', [$actions[0], $actions[2]]));
+    $this->get($receipts)->assertOk();
+    $this->get($arc)->assertOk();
+    $this->get($certificate)->assertNotFound();
     $this->get(route('payroll.employees.arc', $outsideChacao))->assertNotFound();
     $operator->revokePermissionTo('payroll.arc.view-any');
     $this->get($arc)->assertForbidden();
 });
 
-it('restricts production self-service receipts and AR-C to pilot accounts with their own access', function (): void {
+it('allows production self-service receipts and AR-C with permissions and an active employee link', function (): void {
     $worker = User::factory()->create()->assignRole('trabajador');
     $receipt = makePayrollReceiptFor($worker);
-    $other = User::factory()->create()->assignRole('trabajador');
+    $other = User::factory()->create();
     $otherReceipt = makePayrollReceiptFor($other);
     $receipts = route('payroll.receipts.index');
     $arc = route('payroll.arc.own');
 
     $this->app->instance('env', 'production');
-    config(['payroll-access.pilot_user_ids' => [(string) $worker->id]]);
 
-    $this->actingAs($other)->get($receipts)->assertNotFound();
-    $this->get($arc)->assertNotFound();
-    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-        ->where('latestReceipt', null)->has('monthlyNet', 0)->has('deductionConcepts', 0));
+    $this->actingAs($other)->get($receipts)->assertForbidden();
+    $this->get($arc)->assertForbidden();
+    $other->givePermissionTo('payroll.receipts.view-own', 'payroll.arc.view-own');
+    $this->get($receipts)->assertOk();
+    $this->get($arc)->assertOk();
     $this->actingAs($worker)->get($receipts)->assertOk();
     $this->get($arc)->assertOk();
     $this->get(route('payroll.receipts.show', $receipt))->assertOk();
@@ -1029,6 +1022,8 @@ it('restricts production self-service receipts and AR-C to pilot accounts with t
     $receipt->employee->link()->update(['access_enabled' => false]);
     $this->get($receipts)->assertForbidden();
     $this->get($arc)->assertForbidden();
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('latestReceipt', null)->has('monthlyNet', 0)->has('deductionConcepts', 0));
 });
 
 it('separates HR receipt consultation from issuance and audits each consultation once', function (): void {

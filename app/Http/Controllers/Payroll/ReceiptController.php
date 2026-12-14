@@ -36,7 +36,6 @@ class ReceiptController extends Controller
 
     public function index(Request $request): Response
     {
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         abort_unless(EmployeeAccess::canViewReceipts($request->user()), 403);
 
         $employee = $this->authorizedEmployee($request);
@@ -79,7 +78,6 @@ class ReceiptController extends Controller
 
     public function show(Request $request, PayrollReceipt $receipt): Response
     {
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         abort_unless(EmployeeAccess::canViewReceipts($request->user()), 403);
 
         $employee = $this->authorizedEmployee($request);
@@ -104,7 +102,7 @@ class ReceiptController extends Controller
     public function employeeCertificate(Request $request, PayrollEmployee $employee): Response
     {
         $this->authorizeEmployeeDocument($request, $employee, 'payroll.certificates.view-any');
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()) || filled(config('payroll-access.approved_certificate_issuer')), 404);
+        abort_unless(app()->environment('local', 'testing') || filled(config('payroll-access.approved_certificate_issuer')), 404);
         $this->auditReceiptLookup($request, $employee);
 
         return $this->certificateResponse($employee, true);
@@ -134,7 +132,6 @@ class ReceiptController extends Controller
 
     public function myArcCertificates(Request $request): Response
     {
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         Gate::authorize('payroll.arc.view-own');
         $employee = $this->authorizedEmployee($request);
 
@@ -147,7 +144,6 @@ class ReceiptController extends Controller
 
     public function myArcCertificate(Request $request, PayrollArcCertificate $certificate): Response
     {
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
         Gate::authorize('payroll.arc.view-own');
         $employee = $this->authorizedEmployee($request);
 
@@ -158,7 +154,7 @@ class ReceiptController extends Controller
 
     public function arcCertificates(Request $request, PayrollEmployee $employee): Response
     {
-        $this->authorizeDemoEmployee($request, $employee, 'payroll.arc.view-any');
+        $this->authorizeEmployeeDocument($request, $employee, 'payroll.arc.view-any');
         $this->auditReceiptLookup($request, $employee);
 
         return Inertia::render('payroll/arc/index', [
@@ -173,7 +169,7 @@ class ReceiptController extends Controller
 
     public function arcCertificate(Request $request, PayrollEmployee $employee, PayrollArcCertificate $certificate): Response
     {
-        $this->authorizeDemoEmployee($request, $employee, 'payroll.arc.view-any');
+        $this->authorizeEmployeeDocument($request, $employee, 'payroll.arc.view-any');
 
         abort_unless($certificate->payroll_employee_id === $employee->id, 404);
 
@@ -663,7 +659,7 @@ class ReceiptController extends Controller
 
     public function employeeReceipts(Request $request, PayrollEmployee $employee): Response
     {
-        $this->authorizeDemoEmployee($request, $employee, 'payroll.receipts.view-any');
+        $this->authorizeEmployeeDocument($request, $employee, 'payroll.receipts.view-any');
 
         $filters = $request->validate([
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
@@ -695,14 +691,14 @@ class ReceiptController extends Controller
                     'label' => $this->periodLabel($receipt->period, $receipt->fiscal_year),
                 ])->unique('value')->sortBy('label')->values(),
             'isHrView' => true,
-            'canIssue' => $request->user()->can('payroll.receipts.issue-any'),
+            'canIssue' => app()->environment('local', 'testing') && $request->user()->can('payroll.receipts.issue-any'),
         ]);
     }
 
     public function showAny(Request $request, PayrollReceipt $receipt): Response
     {
         $employee = $receipt->employee;
-        $this->authorizeDemoEmployee($request, $employee, 'payroll.receipts.view-any');
+        $this->authorizeEmployeeDocument($request, $employee, 'payroll.receipts.view-any');
         $receipt = $this->consultableReceipts($employee)->with('items')->findOrFail($receipt->id);
         $issuance = null;
         if (filled($request->query('issuance'))) {
@@ -723,7 +719,8 @@ class ReceiptController extends Controller
             'receipt' => $receipt->makeHidden('bank_account_masked')->append('period_label'),
             'bankAccountLastFour' => $this->bankAccountLastFour($receipt),
             'isHrView' => true,
-            'canIssue' => $request->user()->can('payroll.receipts.issue-any') && $receipt->source_status === 3,
+            'canIssue' => app()->environment('local', 'testing')
+                && $request->user()->can('payroll.receipts.issue-any') && $receipt->source_status === 3,
             'issuancePreview' => $issuance !== null,
             ...($issuance ? $this->verificationProps($issuance) : []),
         ]);
@@ -731,8 +728,9 @@ class ReceiptController extends Controller
 
     public function issueAny(IssueEmployeeReceiptRequest $request, PayrollReceipt $receipt): RedirectResponse
     {
+        abort_unless(app()->environment('local', 'testing'), 404);
         $employee = $receipt->employee;
-        $this->authorizeDemoEmployee($request, $employee, 'payroll.receipts.view-any');
+        $this->authorizeEmployeeDocument($request, $employee, 'payroll.receipts.view-any');
         $issuance = DB::transaction(function () use ($request, $employee, $receipt): PayrollDocumentIssuance {
             $publishedReceipt = $this->publishedReceipts($employee)
                 ->with('items')->lockForUpdate()->findOrFail($receipt->id);
@@ -775,12 +773,6 @@ class ReceiptController extends Controller
         return preg_match('/^.{4}\*{12}([0-9]{4})$/uD', $receipt->bank_account_masked ?? '', $parts) === 1
             ? $parts[1]
             : null;
-    }
-
-    private function authorizeDemoEmployee(Request $request, ?PayrollEmployee $employee, string $permission): void
-    {
-        abort_unless(EmployeeAccess::canAccessPilotDocuments($request->user()), 404);
-        $this->authorizeEmployeeDocument($request, $employee, $permission);
     }
 
     private function authorizeEmployeeDocument(Request $request, ?PayrollEmployee $employee, string $permission): void

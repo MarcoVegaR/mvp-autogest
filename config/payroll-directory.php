@@ -12,12 +12,12 @@ return [
 
     // Enable a directory action by naming its authorized GET entry route.
     'routes' => [
+        'receipts' => 'payroll.employees.receipts',
         'certificate' => filled(env('PAYROLL_CERTIFICATE_APPROVED_ISSUER')) ? 'payroll.employees.certificate' : null,
+        'arc' => 'payroll.employees.arc',
     ],
 
     'demo_routes' => [
-        'receipts' => 'payroll.employees.receipts',
         'certificate' => 'payroll.employees.certificate',
-        'arc' => 'payroll.employees.arc',
     ],
 ];

@@ -66,7 +66,7 @@ class EmployeeDirectoryController extends Controller
     private function availableActions(EmployeeDirectoryRequest $request): array
     {
         $actions = [];
-        $demoRoutes = EmployeeAccess::canAccessPilotDocuments($request->user()) ? config('payroll-directory.demo_routes') : [];
+        $demoRoutes = app()->environment('local', 'testing') ? config('payroll-directory.demo_routes') : [];
 
         foreach (self::ACTIONS as $action => [$permission, $label]) {
             $name = config("payroll-directory.routes.{$action}");

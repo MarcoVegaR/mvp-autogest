@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\PayrollReceipt;
 use App\Models\PayrollReceiptItem;
-use App\Services\Payroll\EmployeeAccess;
 use App\Services\Payroll\HumanResourcesDashboard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,8 +23,7 @@ class DashboardController extends Controller
                     ->where('historical_only', false))
                 ->first()?->employee;
 
-            $payrollEmployee = $employee !== null && $user->is_active
-                && EmployeeAccess::canAccessPilotDocuments($user) && $user->can('payroll.receipts.view-own')
+            $payrollEmployee = $user->is_active && $user->can('payroll.receipts.view-own')
                 ? $employee
                 : null;
             $periodStart = now()->startOfMonth()->subMonths(11)->toDateString();
@@ -68,8 +66,7 @@ class DashboardController extends Controller
         }
 
         if (! $user->hasRole('super-admin') && $user->can('payroll.employees.view')) {
-            $canViewPayroll = $user->is_active && EmployeeAccess::canAccessPilotDocuments($user)
-                && $user->can('payroll.receipts.view-any');
+            $canViewPayroll = $user->is_active && $user->can('payroll.receipts.view-any');
             $view = $request->query('view') === 'payroll' && $canViewPayroll ? 'payroll' : 'people';
             $month = $request->validate([
                 'month' => ['nullable', 'date_format:Y-m'],

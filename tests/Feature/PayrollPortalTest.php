@@ -156,13 +156,14 @@ it('shows 1002P but hides configured payroll codes from worker self-service', fu
         'net_total' => 200,
         'payment_date' => '2026-02-15',
     ]);
-    $directivesReceipt = makePayrollReceiptFor($worker, [
-        'source_id' => 'receipt-directives-hidden',
-        'payroll_code' => '1110',
-        'payroll_name' => 'Nómina Especial Empleados',
-        'net_total' => 300,
-        'payment_date' => '2026-03-15',
-    ]);
+    $excludedReceipts = collect(config('payroll-access.my_receipts_excluded_payroll_codes'))
+        ->map(fn (string $code) => makePayrollReceiptFor($worker, [
+            'source_id' => 'receipt-excluded-'.$code,
+            'payroll_code' => $code,
+            'payroll_name' => 'Nómina excluida '.$code,
+            'net_total' => 300,
+            'payment_date' => '2026-03-15',
+        ]));
     foreach ([
         ['D001', 'Seguro Social Obligatorio', 10],
         ['D003', 'Fondo Ahorro Obligatorio Vivienda', 20],
@@ -190,7 +191,9 @@ it('shows 1002P but hides configured payroll codes from worker self-service', fu
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->has('receipt.items', 2));
 
-    $this->get(route('payroll.receipts.show', $directivesReceipt))->assertNotFound();
+    foreach ($excludedReceipts as $receipt) {
+        $this->get(route('payroll.receipts.show', $receipt))->assertNotFound();
+    }
 
     $this->get(route('dashboard'))
         ->assertOk()
@@ -204,9 +207,9 @@ it('shows 1002P but hides configured payroll codes from worker self-service', fu
         ->get(route('payroll.employees.receipts', $visibleReceipt->employee))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('receipts.total', 3));
+            ->where('receipts.total', 11));
 
-    foreach ([$patriaReceipt, $directivesReceipt] as $receipt) {
+    foreach ([$patriaReceipt, ...$excludedReceipts] as $receipt) {
         $this->get(route('payroll.receipts.show-any', $receipt))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
